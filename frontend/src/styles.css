@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --color-paper: #f6f3ec;
+  --color-ink: #14120f;
+  --color-muted: #6a645a;
+  --color-line: #d8d2c5;
+  /* The backgrounds the products are photographed on. */
+  --color-digital: #ff8a1f;
+  --color-film: #a5ea1f;
+  --color-danger: #b3261e;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  button:not(:disabled),
+  select,
+  label:has(input[type='radio'], input[type='checkbox']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-digital);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12;
+  }
+
+  .page-title {
+    @apply text-3xl leading-tight sm:text-4xl;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border-2 border-ink px-6 py-2.5 text-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply bg-ink text-paper enabled:hover:bg-digital enabled:hover:text-ink [a&]:hover:bg-digital [a&]:hover:text-ink;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent enabled:hover:bg-ink enabled:hover:text-paper [a&]:hover:bg-ink [a&]:hover:text-paper;
+  }
+
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  .field {
+    @apply flex flex-col gap-1.5 text-sm font-semibold;
+  }
+
+  .input {
+    @apply min-h-12 w-full border border-ink bg-white px-3 py-2 text-base font-normal;
+  }
+
+  .input.ng-invalid.ng-touched {
+    @apply border-2 border-danger;
+  }
+
+  .panel {
+    @apply border border-ink bg-white p-5 sm:p-6;
+  }
+
+  .tag {
+    @apply inline-block bg-ink px-2 py-0.5 text-xs font-semibold text-paper;
+  }
+
+  .data-table {
+    @apply w-full border-collapse text-left text-sm;
+
+    th {
+      @apply border-b-2 border-ink py-2 pr-4 font-semibold;
+    }
+
+    td {
+      @apply border-b border-line py-2.5 pr-4 align-top;
+    }
+
+    .number {
+      @apply text-right tabular-nums;
+    }
+  }
+}

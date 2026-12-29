@@ -1,0 +1,23 @@
+<div class="flex min-h-dvh flex-col">
+  <a href="#content" class="sr-only focus:not-sr-only focus:p-3">Skip to content</a>
+  <app-header />
+  @if (server.isWakingUp()) {
+    <p role="status" class="bg-film px-4 py-3 text-center text-sm font-semibold">
+      The demo server is waking up. The first visit can take a few minutes, the page will load by itself.
+    </p>
+  }
+  <main id="content" class="flex-1"><router-outlet /></main>
+  <app-footer />
+</div>
+
+<div class="fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2" aria-live="polite">
+  @for (message of toast.toasts(); track message.id) {
+    <div
+      class="flex max-w-md items-start gap-4 border-2 border-ink px-4 py-3 text-sm font-semibold shadow-lg"
+      [class]="message.kind === 'error' ? 'bg-danger text-white' : 'bg-film text-ink'"
+    >
+      <span>{{ message.message }}</span>
+      <button type="button" class="underline" (click)="toast.dismiss(message.id)">Close</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,14 @@
+# PostgreSQL for local development: docker compose up -d
+services:
+  database:
+    image: postgres:17-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: fototeka
+      POSTGRES_USER: fototeka
+      POSTGRES_PASSWORD: fototeka
+    volumes:
+      - database:/var/lib/postgresql/data
+volumes:
+  database:

@@ -1,0 +1,24 @@
+<a [routerLink]="['/product', article().seoUrl]" class="group block">
+  <div class="relative aspect-square overflow-hidden bg-digital">
+    @if (article().imageUrl; as imageUrl) {
+      <img
+        [src]="imageUrl"
+        [alt]="article().title"
+        width="540"
+        height="540"
+        loading="lazy"
+        class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    }
+    @if (article().status === 'RESERVED') {
+      <span class="tag absolute top-3 left-3">Reserved</span>
+    } @else if (article().salePrice) {
+      <span class="tag absolute top-3 left-3">Sale</span>
+    }
+  </div>
+  <h3 class="mt-3 leading-snug font-semibold group-hover:underline">{{ article().title }}</h3>
+  <p class="mt-1"><app-price [original]="article().price" [reduced]="article().salePrice" /></p>
+  @if (condition()) {
+    <p class="text-sm text-muted">Condition: {{ condition() }}</p>
+  }
+</a>

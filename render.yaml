@@ -1,0 +1,19 @@
+# Render Blueprint: the backend as a free Docker web service.
+services:
+  - type: web
+    name: fototeka-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    healthCheckPath: /api/health
+    envVars:
+      # The Java connection string from Neon, without connection pooling.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MANAGER_EMAIL
+        sync: false
+      - key: MANAGER_PASSWORD
+        sync: false

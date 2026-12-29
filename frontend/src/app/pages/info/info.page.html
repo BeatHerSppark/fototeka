@@ -1,0 +1,25 @@
+<div class="page max-w-3xl!">
+  <h1 class="page-title">Delivery and warranty</h1>
+
+  <h2 class="mt-10 text-xl">Delivery</h2>
+  <p class="mt-3 leading-relaxed">
+    We deliver anywhere in Macedonia by courier for 150 MKD. Orders placed before 14:00 on a working day ship the same day, the rest on
+    the next working day. A parcel usually arrives in about 3 working days.
+  </p>
+
+  <h2 class="mt-10 text-xl">Warranty</h2>
+  <p class="mt-3 leading-relaxed">
+    Everything we sell has a 30-day warranty. If a camera stops working in that time, we repair it, replace it with a similar one or
+    refund you.
+  </p>
+
+  <h2 class="mt-10 text-xl">Condition grades</h2>
+  <dl class="mt-3 divide-y divide-line border-y border-ink">
+    @for (grade of grades; track grade.name) {
+      <div class="grid gap-1 py-3 sm:grid-cols-[180px_1fr]">
+        <dt class="font-semibold">{{ grade.name }}</dt>
+        <dd>{{ grade.description }}</dd>
+      </div>
+    }
+  </dl>
+</div>

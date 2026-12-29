@@ -1,0 +1,40 @@
+<h1 class="page-title mb-6">Add a camera</h1>
+<form class="panel grid max-w-3xl gap-5 sm:grid-cols-2" [formGroup]="form" (ngSubmit)="submit()">
+  <label class="field">
+    Category
+    <select class="input" formControlName="categorySlug">
+      @for (category of categories; track category.slug) {
+        <option [value]="category.slug">{{ category.name }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Condition
+    <select class="input" formControlName="conditionGrade">
+      @for (condition of conditions; track condition[0]) {
+        <option [value]="condition[0]">{{ condition[1] }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">Brand <input class="input" formControlName="brand" placeholder="Canon" /></label>
+  <label class="field">Model <input class="input" formControlName="model" placeholder="IXUS 130" /></label>
+  <label class="field sm:col-span-2">Description <textarea class="input" rows="4" formControlName="description"></textarea></label>
+  <label class="field sm:col-span-2">
+    <span>Known flaws <span class="font-normal text-muted">(optional)</span></span>
+    <textarea class="input" rows="2" formControlName="damageNotes"></textarea>
+  </label>
+  <label class="field">Price (MKD) <input class="input" type="number" min="1" formControlName="price" /></label>
+  <label class="field">
+    <span>Sale price (MKD) <span class="font-normal text-muted">(optional)</span></span>
+    <input class="input" type="number" min="1" formControlName="salePrice" />
+  </label>
+  <label class="field sm:col-span-2">
+    <span>Received <span class="font-normal text-muted">(now, if empty)</span></span>
+    <input class="input" type="datetime-local" formControlName="receivedAt" />
+  </label>
+  <label class="field sm:col-span-2">
+    <span>Photo links <span class="font-normal text-muted">(one per line)</span></span>
+    <textarea class="input" rows="3" formControlName="imageUrls" placeholder="/images/products/650-1.jpg"></textarea>
+  </label>
+  <button type="submit" class="btn-primary sm:col-span-2" [disabled]="isSubmitting()">Publish</button>
+</form>

@@ -1,0 +1,64 @@
+<p class="bg-ink px-4 py-2 text-center text-xs font-semibold text-paper sm:text-sm">
+  30-day warranty on everything. Order before 14:00 and it ships the same working day.
+</p>
+<header class="border-b-2 border-ink">
+  <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
+    <a routerLink="/" class="text-2xl font-black tracking-tight [font-stretch:125%]">FOTOTEKA</a>
+
+    <form role="search" class="ml-auto hidden max-w-xs flex-1 md:block" (submit)="search($event, desktopTerm.value)">
+      <input #desktopTerm type="search" aria-label="Search cameras" placeholder="Search, e.g. Canon IXUS" class="input min-h-10 py-1.5 text-sm" />
+    </form>
+
+    <nav aria-label="Account" class="hidden items-center gap-5 text-sm font-semibold md:flex">
+      @if (auth.isManager()) {
+        <a routerLink="/admin" class="hover:underline">Admin</a>
+      }
+      @if (auth.isSignedIn()) {
+        <a routerLink="/account" class="hover:underline">{{ auth.user()?.firstName }}</a>
+        <button type="button" class="hover:underline" (click)="logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login" class="hover:underline">Sign in</a>
+      }
+    </nav>
+
+    <a routerLink="/cart" class="ml-auto flex items-center gap-2 text-sm font-semibold hover:underline md:ml-0">
+      Cart
+      <span class="grid min-w-6 place-items-center bg-digital px-1.5 py-0.5 text-xs font-bold tabular-nums">{{ cart.count() }}</span>
+    </a>
+    <button
+      type="button"
+      class="border border-ink px-3 py-1.5 text-sm font-semibold md:hidden"
+      [attr.aria-expanded]="isMenuOpen()"
+      (click)="isMenuOpen.set(!isMenuOpen())"
+    >
+      Menu
+    </button>
+  </div>
+
+  <nav
+    aria-label="Categories"
+    class="mx-auto max-w-6xl flex-col gap-x-8 gap-y-3 px-4 pb-4 font-semibold sm:px-6 md:flex md:flex-row md:pb-3 md:text-sm"
+    [class]="isMenuOpen() ? 'flex' : 'hidden'"
+  >
+    <form role="search" class="md:hidden" (submit)="search($event, mobileTerm.value)">
+      <input #mobileTerm type="search" aria-label="Search cameras" placeholder="Search, e.g. Canon IXUS" class="input" />
+    </form>
+    <a routerLink="/shop" class="hover:underline" (click)="isMenuOpen.set(false)">Everything</a>
+    @for (category of categories; track category.slug) {
+      <a routerLink="/shop" [queryParams]="{ category: category.slug }" class="hover:underline" (click)="isMenuOpen.set(false)">
+        {{ category.label }}
+      </a>
+    }
+    <div class="flex gap-6 border-t border-line pt-3 md:hidden">
+      @if (auth.isManager()) {
+        <a routerLink="/admin" (click)="isMenuOpen.set(false)">Admin</a>
+      }
+      @if (auth.isSignedIn()) {
+        <a routerLink="/account" (click)="isMenuOpen.set(false)">Account</a>
+        <button type="button" (click)="logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login" (click)="isMenuOpen.set(false)">Sign in</a>
+      }
+    </div>
+  </nav>
+</header>

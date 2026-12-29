@@ -1,0 +1,40 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="page-title">Recommendations</h1>
+  <button type="button" class="btn-secondary" [disabled]="isComputing()" (click)="compute()">Update from order history</button>
+</div>
+@if (rules.hasValue()) {
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-3xl">
+      <thead>
+        <tr>
+          <th>Camera model</th>
+          <th>Accessory</th>
+          <th>Source</th>
+          <th class="number">Score</th>
+          <th class="number">Shown</th>
+          <th class="number">Added</th>
+          <th>Discount %</th>
+          <th>Active</th>
+          <th><span class="sr-only">Save</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (rule of rules.value(); track rule.id) {
+          <tr>
+            <td>{{ rule.sourceModel }}</td>
+            <td class="font-semibold">{{ rule.accessory }}</td>
+            <td>{{ rule.type === 'COMPATIBLE' ? 'Rule' : 'Order history' }}</td>
+            <td class="number">{{ rule.score }}</td>
+            <td class="number">{{ rule.displayCount }}</td>
+            <td class="number">{{ rule.addCount }}</td>
+            <td><input #discount type="number" min="0" max="90" class="input min-h-9 w-20 py-1" [value]="rule.discountPct" aria-label="Discount in percent" /></td>
+            <td><input #active type="checkbox" class="size-5 accent-ink" [checked]="rule.active" aria-label="Active" /></td>
+            <td><button type="button" class="link font-semibold" (click)="save(rule, discount.value, active.checked)">Save</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (!rules.error()) {
+  <div class="h-64 animate-pulse bg-line" role="status" aria-label="Loading rules"></div>
+}

@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+.vscode/
+*.iml
+.env
+
+backend/.gradle/
+backend/.kotlin/
+backend/build/
+
+frontend/.angular/
+frontend/dist/
+frontend/node_modules/

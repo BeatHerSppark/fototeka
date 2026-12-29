@@ -1,0 +1,76 @@
+<div class="page">
+  <app-checkout-steps current="cart" />
+  <h1 class="page-title mb-8">Your cart</h1>
+
+  @if (cart.isEmpty()) {
+    @if (cart.isLoaded()) {
+      <app-empty-cart />
+    } @else {
+      <div class="h-40 animate-pulse bg-line" role="status" aria-label="Loading cart"></div>
+    }
+  } @else {
+    <div class="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+      <ul class="divide-y divide-line border-y border-ink">
+        @for (item of cart.items(); track item.article.id) {
+          <li class="flex gap-4 py-5 sm:gap-6">
+            <img [src]="item.article.imageUrl" alt="" width="112" height="112" class="size-24 shrink-0 object-cover sm:size-28" />
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:gap-4">
+                <a [routerLink]="['/product', item.article.seoUrl]" class="font-semibold hover:underline">{{ item.article.title }}</a>
+                <span class="sm:text-right"><app-price [original]="item.article.price * item.quantity" [reduced]="item.lineTotal" /></span>
+              </div>
+              @if (item.article.conditionGrade; as grade) {
+                <p class="text-sm text-muted">Condition: {{ conditionLabels[grade] }}</p>
+              }
+              @if (item.discountPct) {
+                <p><span class="bg-film px-2 py-0.5 text-xs font-semibold">{{ item.discountPct }}% off with your camera</span></p>
+              }
+              @if (item.reservedUntil) {
+                <p class="text-sm"><app-reservation-timer [reservedUntil]="item.reservedUntil" (expired)="reload()" /></p>
+              }
+              <div class="mt-auto flex items-center gap-5 pt-2 text-sm">
+                @if (item.article.type === 'ACCESSORY') {
+                  <div class="flex items-center border border-ink">
+                    <button
+                      type="button"
+                      class="size-9 font-bold disabled:opacity-30"
+                      [attr.aria-label]="'One less ' + item.article.title"
+                      [disabled]="cart.isBusy() || item.quantity === 1"
+                      (click)="updateQuantity(item.article.id, item.quantity - 1)"
+                    >
+                      −
+                    </button>
+                    <span class="w-8 text-center font-semibold tabular-nums">{{ item.quantity }}</span>
+                    <button
+                      type="button"
+                      class="size-9 font-bold disabled:opacity-30"
+                      [attr.aria-label]="'One more ' + item.article.title"
+                      [disabled]="cart.isBusy() || item.quantity >= item.availableQuantity"
+                      (click)="updateQuantity(item.article.id, item.quantity + 1)"
+                    >
+                      +
+                    </button>
+                  </div>
+                }
+                <button
+                  type="button"
+                  class="link"
+                  [attr.aria-label]="'Remove ' + item.article.title"
+                  [disabled]="cart.isBusy()"
+                  (click)="remove(item.article.id)"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <app-cart-summary>
+        <a [routerLink]="cart.hasDevice() ? '/checkout/recommendations' : '/checkout/delivery'" class="btn-primary w-full">Continue</a>
+        <a routerLink="/shop" class="link mt-4 block text-center text-sm">Keep shopping</a>
+      </app-cart-summary>
+    </div>
+  }
+</div>

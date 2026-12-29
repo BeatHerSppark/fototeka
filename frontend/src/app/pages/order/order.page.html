@@ -1,0 +1,108 @@
+<div class="page max-w-3xl!">
+  @if (order.hasValue()) {
+    @let current = order.value();
+    <h1 class="page-title">
+      {{ current.status === 'CONFIRMED' ? 'Thank you, your order is confirmed' : 'Order #' + current.id }}
+    </h1>
+    <p class="mt-3 text-lg">
+      Order <strong>#{{ current.id }}</strong> from {{ current.createdAt | storeDate: 'dateTime' }}
+    </p>
+
+    <ol class="mt-8 grid auto-cols-fr grid-flow-col gap-1.5 text-xs font-semibold sm:text-sm" aria-label="Delivery progress">
+      @for (step of steps(); track step.label) {
+        <li class="border-t-4 pt-2" [class]="step.isDone ? 'border-digital' : 'border-line text-muted'">
+          {{ step.label }}<span class="sr-only">{{ step.isDone ? ', done' : ', not yet' }}</span>
+        </li>
+      }
+    </ol>
+
+    <div class="mt-8 grid gap-6 sm:grid-cols-2">
+      <section class="panel" aria-labelledby="delivery-title">
+        <h2 id="delivery-title" class="text-lg">Delivery</h2>
+        <address class="mt-3 text-sm leading-relaxed not-italic">
+          {{ current.customerName }}<br />
+          {{ current.shipment.address }}<br />
+          {{ current.shipment.postalCode }} {{ current.shipment.city }}
+        </address>
+        <dl class="mt-4 space-y-1.5 text-sm">
+          @if (current.status === 'CONFIRMED') {
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted">Ships</dt>
+              <dd class="font-semibold">{{ current.shipment.expectedShipDate | storeDate: 'day' }}</dd>
+            </div>
+          }
+          @if (current.status === 'CONFIRMED' || current.status === 'SHIPPED') {
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted">Arrives around</dt>
+              <dd class="font-semibold">{{ current.shipment.expectedDeliveryDate | storeDate: 'day' }}</dd>
+            </div>
+          }
+          @if (current.shipment.waybillNo) {
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted">Waybill</dt>
+              <dd class="font-semibold">{{ current.shipment.waybillNo }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      @if (current.payment; as payment) {
+        <section class="panel" aria-labelledby="payment-title">
+          <h2 id="payment-title" class="text-lg">Payment</h2>
+          <dl class="mt-3 space-y-1.5 text-sm">
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted">Method</dt>
+              <dd class="font-semibold">{{ paymentMethods[payment.method] }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-muted">Status</dt>
+              <dd class="font-semibold">{{ paymentStatuses[payment.status] }}</dd>
+            </div>
+            @if (payment.invoiceNo) {
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted">Invoice</dt>
+                <dd class="font-semibold">{{ payment.invoiceNo }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+
+    <section class="panel mt-6" aria-labelledby="items-title">
+      <h2 id="items-title" class="text-lg">Items</h2>
+      <ul class="mt-3 divide-y divide-line">
+        @for (item of current.items; track item.title) {
+          <li class="flex items-center gap-4 py-3 text-sm">
+            @if (item.imageUrl) {
+              <img [src]="item.imageUrl" alt="" width="56" height="56" class="size-14 object-cover" />
+            }
+            <span class="flex-1 font-semibold">
+              {{ item.title }}
+              @if (item.quantity > 1) {
+                × {{ item.quantity }}
+              }
+            </span>
+            <span class="tabular-nums">{{ item.unitPrice * item.quantity | mkd }}</span>
+          </li>
+        }
+      </ul>
+      <dl class="space-y-1.5 border-t border-line pt-4 text-sm">
+        <div class="flex justify-between">
+          <dt>Delivery</dt>
+          <dd class="tabular-nums">{{ current.shippingCost | mkd }}</dd>
+        </div>
+        <div class="flex justify-between text-lg font-bold">
+          <dt>Total</dt>
+          <dd class="tabular-nums">{{ current.total | mkd }}</dd>
+        </div>
+      </dl>
+    </section>
+    <a routerLink="/shop" class="btn-secondary mt-8">Back to the shop</a>
+  } @else if (order.error()) {
+    <h1 class="page-title">We need your e-mail to show this order</h1>
+    <a routerLink="/track" [queryParams]="{ orderId: id() }" class="btn-primary mt-6">Find the order</a>
+  } @else {
+    <div class="h-64 animate-pulse bg-line" role="status" aria-label="Loading order"></div>
+  }
+</div>

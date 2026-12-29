@@ -1,0 +1,34 @@
+<section class="panel" aria-labelledby="summary-title">
+  <h2 id="summary-title" class="text-lg">Summary</h2>
+  <ul class="mt-4 space-y-2 text-sm">
+    @for (item of cart.items(); track item.article.id) {
+      <li class="flex justify-between gap-4">
+        <span>
+          {{ item.article.title }}
+          @if (item.quantity > 1) {
+            × {{ item.quantity }}
+          }
+        </span>
+        <span class="shrink-0 tabular-nums">{{ item.lineTotal | mkd }}</span>
+      </li>
+    }
+  </ul>
+  <dl class="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+    <div class="flex justify-between">
+      <dt>Delivery</dt>
+      <dd class="tabular-nums">{{ cart.shippingCost() | mkd }}</dd>
+    </div>
+    @if (cart.savings() > 0) {
+      <div class="flex justify-between">
+        <dt>You save</dt>
+        <dd class="tabular-nums">{{ cart.savings() | mkd }}</dd>
+      </div>
+    }
+    <div class="flex justify-between border-t-2 border-ink pt-3 text-lg font-bold">
+      <dt>Total</dt>
+      <dd class="tabular-nums">{{ cart.total() | mkd }}</dd>
+    </div>
+  </dl>
+  <p class="mt-1 text-xs text-muted">VAT included</p>
+  <div class="mt-5"><ng-content /></div>
+</section>

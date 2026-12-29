@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: fototeka
+  datasource:
+    # One JDBC string with the credentials in it, exactly as Neon shows it for Java.
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/fototeka?user=fototeka&password=fototeka}
+    hikari:
+      maximum-pool-size: 5
+      # No idle connections, so the serverless database can suspend.
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 50
+      hibernate.jdbc.time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+fototeka:
+  jwt:
+    # At least 32 characters. The default is for local development only.
+    secret: ${JWT_SECRET:local-development-secret-change-me-please}
+    expires-in: 7d
+  manager:
+    # The manager account is created on startup when both values are set.
+    email: ${MANAGER_EMAIL:}
+    password: ${MANAGER_PASSWORD:}
+  shop:
+    zone: Europe/Skopje
+    shipping-cost: 150
+    reservation: 15m
+    same-day-cutoff: "14:00"

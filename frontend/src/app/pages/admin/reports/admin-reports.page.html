@@ -1,0 +1,117 @@
+<h1 class="page-title">Reports</h1>
+<p class="mt-2 mb-6 text-sm text-muted">Orders up to #1041 are generated demo data.</p>
+
+@if (reports.hasValue()) {
+  @let data = reports.value();
+  <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    @for (tile of tiles(); track tile.label) {
+      <div class="panel flex flex-col p-4!">
+        <dt class="text-sm font-semibold">{{ tile.label }}</dt>
+        <dd class="mt-2 text-4xl font-bold">{{ tile.value }}</dd>
+        <dd class="mt-2 text-xs text-muted">{{ tile.note }}</dd>
+      </div>
+    }
+  </dl>
+
+  <section class="mt-10" aria-labelledby="sales-title">
+    <h2 id="sales-title" class="text-xl">Orders per month</h2>
+    <div class="mt-6 flex h-44 items-end gap-3 border-b border-ink" aria-hidden="true">
+      @for (month of chart(); track month.month) {
+        <div class="group relative flex h-full flex-1 flex-col items-center justify-end">
+          <span class="mb-1 text-sm font-semibold tabular-nums">{{ month.orders }}</span>
+          <div class="w-full max-w-12 rounded-t bg-ink group-hover:bg-digital" [style.height.%]="month.height * 0.8"></div>
+          <div class="pointer-events-none absolute bottom-full z-10 hidden border border-ink bg-white px-3 py-2 text-xs whitespace-nowrap group-hover:block">
+            {{ month.month }}: {{ month.orders }} orders, {{ month.revenue | mkd }}
+          </div>
+        </div>
+      }
+    </div>
+    <div class="mt-2 flex gap-3 text-center text-xs text-muted" aria-hidden="true">
+      @for (month of chart(); track month.month) {
+        <span class="flex-1">{{ month.month }}</span>
+      }
+    </div>
+
+    <div class="mt-6 overflow-x-auto">
+      <table class="data-table min-w-2xl">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="number">Orders</th>
+            <th class="number">Revenue</th>
+            <th class="number">Average order</th>
+            <th class="number">With recommendation</th>
+            <th class="number">Revenue from recommendations</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (month of data.monthlySales; track month.month) {
+            <tr>
+              <td>{{ month.month }}</td>
+              <td class="number">{{ month.orders }}</td>
+              <td class="number">{{ month.revenue | mkd }}</td>
+              <td class="number">{{ month.averageOrderValue | mkd }}</td>
+              <td class="number">{{ month.ordersWithRecommendation }}</td>
+              <td class="number">{{ month.recommendationRevenue | mkd }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="mt-10 grid gap-10 lg:grid-cols-2">
+    <section aria-labelledby="performance-title">
+      <h2 id="performance-title" class="mb-4 text-xl">Best recommendations</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Camera and accessory</th>
+            <th class="number">Shown</th>
+            <th class="number">Added</th>
+            <th class="number">Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data.recommendations; track row.sourceModel + row.accessory) {
+            <tr>
+              <td>{{ row.accessory }}<br /><span class="text-muted">{{ row.sourceModel }}</span></td>
+              <td class="number">{{ row.displayCount }}</td>
+              <td class="number">{{ row.addCount }}</td>
+              <td class="number">{{ conversion(row.displayCount, row.addCount) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="stock-title">
+      <h2 id="stock-title" class="mb-4 text-xl">Accessory stock</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Accessory</th>
+            <th class="number">In stock</th>
+            <th class="number">Sold in 30 days</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data.accessoryStock; track row.title) {
+            <tr>
+              <td>
+                {{ row.title }}
+                @if (isLow(row.quantity)) {
+                  <span class="tag ml-1">Low</span>
+                }
+              </td>
+              <td class="number">{{ row.quantity }}</td>
+              <td class="number">{{ row.soldLast30Days }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+} @else if (!reports.error()) {
+  <div class="h-64 animate-pulse bg-line" role="status" aria-label="Loading reports"></div>
+}

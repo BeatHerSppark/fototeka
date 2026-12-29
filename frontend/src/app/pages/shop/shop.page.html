@@ -1,0 +1,99 @@
+<div class="page">
+  <h1 class="page-title">{{ title() }}</h1>
+
+  <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <label class="field">
+      Category
+      <select #category class="input" (change)="setFilter('category', category.value)">
+        <option value="">All</option>
+        @if (filters.hasValue()) {
+          @for (option of filters.value().categories; track option.slug) {
+            <option [value]="option.slug" [selected]="option.slug === this.category()">{{ option.name }}</option>
+          }
+        }
+      </select>
+    </label>
+    <label class="field">
+      Brand
+      <select #brand class="input" (change)="setFilter('brand', brand.value)">
+        <option value="">All</option>
+        @if (filters.hasValue()) {
+          @for (option of filters.value().brands; track option) {
+            <option [value]="option" [selected]="option === this.brand()">{{ option }}</option>
+          }
+        }
+      </select>
+    </label>
+    <label class="field">
+      Condition
+      <select #condition class="input" (change)="setFilter('condition', condition.value)">
+        <option value="">Any</option>
+        @for (option of conditions; track option[0]) {
+          <option [value]="option[0]" [selected]="option[0] === this.condition()">{{ option[1] }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      Price
+      <select #maxPrice class="input" (change)="setFilter('maxPrice', maxPrice.value)">
+        <option value="">Any</option>
+        @for (limit of priceLimits; track limit) {
+          <option [value]="limit" [selected]="'' + limit === this.maxPrice()">Up to {{ limit }} MKD</option>
+        }
+      </select>
+    </label>
+    <label class="field col-span-2 lg:col-span-1">
+      Sort by
+      <select #sort class="input" (change)="setFilter('sort', sort.value)">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value" [selected]="option.value === this.sort()">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="mt-5 mb-6 flex min-h-6 items-center justify-between text-sm text-muted">
+    @if (results.hasValue()) {
+      <p role="status">{{ results.value().totalItems }} {{ results.value().totalItems === 1 ? 'product' : 'products' }}</p>
+    }
+    @if (hasFilters()) {
+      <button type="button" class="link ml-auto font-semibold text-ink" (click)="clearFilters()">Clear filters</button>
+    }
+  </div>
+
+  @if (results.hasValue()) {
+    @if (results.value().items.length) {
+      <div class="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+        @for (article of results.value().items; track article.id) {
+          <app-product-card [article]="article" />
+        }
+      </div>
+    } @else {
+      <div class="panel py-14 text-center">
+        <p class="text-lg font-semibold">Nothing matches these filters</p>
+        <p class="mt-2 text-muted">New cameras arrive every week. Try fewer filters or another brand.</p>
+      </div>
+    }
+    @if (results.value().totalPages > 1) {
+      <nav aria-label="Pages" class="mt-10 flex justify-center gap-2">
+        @for (number of [].constructor(results.value().totalPages); track $index) {
+          <button
+            type="button"
+            class="size-11 border border-ink font-semibold"
+            [class.bg-ink]="$index === results.value().page"
+            [class.text-paper]="$index === results.value().page"
+            [attr.aria-current]="$index === results.value().page ? 'page' : null"
+            [attr.aria-label]="'Page ' + ($index + 1)"
+            (click)="goToPage($index)"
+          >
+            {{ $index + 1 }}
+          </button>
+        }
+      </nav>
+    }
+  } @else if (results.error()) {
+    <p>We could not load the products. <button type="button" class="link" (click)="results.reload()">Try again</button></p>
+  } @else {
+    <app-product-grid-skeleton [count]="8" />
+  }
+</div>

@@ -1,0 +1,69 @@
+<div class="page">
+  <app-checkout-steps current="delivery" />
+  <h1 class="page-title mb-8">Where should we send it?</h1>
+
+  @if (cart.isLoaded() && cart.isEmpty()) {
+    <app-empty-cart />
+  } @else {
+    <div class="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+      <form id="delivery" class="panel grid gap-5 sm:grid-cols-2" [formGroup]="form" (ngSubmit)="submit()">
+        @if (!auth.isSignedIn()) {
+          <p class="text-sm sm:col-span-2">
+            You are ordering as a guest. <a routerLink="/login" [queryParams]="{ returnUrl: '/checkout/delivery' }" class="link">Sign in</a>
+            to fill this in automatically.
+          </p>
+        }
+        <label class="field sm:col-span-2">
+          Full name
+          <input class="input" formControlName="customerName" autocomplete="name" />
+          @if (isInvalid('customerName')) {
+            <span class="text-danger">Enter the name for the parcel.</span>
+          }
+        </label>
+        <label class="field">
+          E-mail
+          <input class="input" type="email" formControlName="customerEmail" autocomplete="email" />
+          @if (isInvalid('customerEmail')) {
+            <span class="text-danger">Enter a valid e-mail, you need it to track the order.</span>
+          }
+        </label>
+        <label class="field">
+          Phone
+          <input class="input" type="tel" formControlName="phone" autocomplete="tel" placeholder="070 123 456" />
+          @if (isInvalid('phone')) {
+            <span class="text-danger">Enter a phone number for the courier.</span>
+          }
+        </label>
+        <label class="field sm:col-span-2">
+          Street and number
+          <input class="input" formControlName="address" autocomplete="street-address" />
+          @if (isInvalid('address')) {
+            <span class="text-danger">Enter the street and number.</span>
+          }
+        </label>
+        <label class="field">
+          City
+          <input class="input" formControlName="city" autocomplete="address-level2" />
+          @if (isInvalid('city')) {
+            <span class="text-danger">Enter the city.</span>
+          }
+        </label>
+        <label class="field">
+          Postal code
+          <input class="input" formControlName="postalCode" autocomplete="postal-code" inputmode="numeric" placeholder="1000" />
+          @if (isInvalid('postalCode')) {
+            <span class="text-danger">Enter the 4-digit postal code.</span>
+          }
+        </label>
+        <div class="border-l-4 border-film pl-4 text-sm sm:col-span-2">
+          <p class="font-semibold">Courier delivery, 150 MKD, anywhere in Macedonia</p>
+          <p class="text-muted">Ordered before 14:00 on a working day, it ships the same day and arrives in about 3 working days.</p>
+        </div>
+      </form>
+
+      <app-cart-summary>
+        <button type="submit" form="delivery" class="btn-primary w-full">Continue to payment</button>
+      </app-cart-summary>
+    </div>
+  }
+</div>

@@ -1,0 +1,26 @@
+<footer class="mt-12 bg-ink text-paper">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr]">
+    <form (submit)="subscribe($event)">
+      <label for="newsletter" class="text-lg font-bold">Hear about new cameras first</label>
+      <div class="mt-3 flex max-w-md gap-2">
+        <input
+          id="newsletter"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          class="input text-ink"
+          [formControl]="email"
+        />
+        <button type="submit" class="shrink-0 bg-digital px-5 font-semibold text-ink hover:bg-film">Subscribe</button>
+      </div>
+    </form>
+    <nav aria-label="Help" class="flex flex-col gap-2 text-sm">
+      <a routerLink="/delivery-and-warranty" class="hover:underline">Delivery and warranty</a>
+      <a routerLink="/track" class="hover:underline">Track an order</a>
+      <a routerLink="/register" class="hover:underline">Create an account</a>
+    </nav>
+  </div>
+  <p class="mx-auto max-w-6xl px-4 pb-8 text-xs opacity-70 sm:px-6">
+    Student project. Orders and payments are simulated, nothing is charged or shipped.
+  </p>
+</footer>

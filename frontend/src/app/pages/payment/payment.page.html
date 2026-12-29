@@ -1,0 +1,55 @@
+<div class="page">
+  <app-checkout-steps current="payment" />
+  <h1 class="page-title mb-8">How do you want to pay?</h1>
+
+  @if (cart.isLoaded() && cart.isEmpty() && !isSubmitting()) {
+    <app-empty-cart />
+  } @else if (delivery(); as details) {
+    <div class="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+      <div class="space-y-6">
+        <fieldset class="space-y-3">
+          <legend class="sr-only">Payment method</legend>
+          @for (option of methods; track option.value) {
+            <label class="flex items-start gap-4 border-2 bg-white p-5" [class]="method() === option.value ? 'border-ink' : 'border-line'">
+              <input
+                type="radio"
+                name="method"
+                class="mt-1 size-5 accent-ink"
+                [value]="option.value"
+                [checked]="method() === option.value"
+                (change)="method.set(option.value)"
+              />
+              <span>
+                <span class="block font-semibold">{{ option.title }}</span>
+                <span class="mt-1 block text-sm text-muted">{{ option.description }}</span>
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        <section class="panel" aria-labelledby="address-title">
+          <div class="flex items-baseline justify-between">
+            <h2 id="address-title" class="text-lg">Delivery to</h2>
+            <a routerLink="/checkout/delivery" class="link text-sm">Change</a>
+          </div>
+          <address class="mt-3 text-sm leading-relaxed not-italic">
+            {{ details.customerName }}<br />
+            {{ details.address }}, {{ details.postalCode }} {{ details.city }}<br />
+            {{ details.phone }}, {{ details.customerEmail }}
+          </address>
+        </section>
+      </div>
+
+      <app-cart-summary>
+        <button type="button" class="btn-primary w-full" [disabled]="isSubmitting() || cart.isBusy()" (click)="placeOrder(details)">
+          {{ method() === 'CARD' ? 'Order and pay by card' : 'Place order' }}
+        </button>
+      </app-cart-summary>
+    </div>
+  } @else {
+    <div class="panel">
+      <p>We need a delivery address first.</p>
+      <a routerLink="/checkout/delivery" class="btn-primary mt-4">Enter the address</a>
+    </div>
+  }
+</div>

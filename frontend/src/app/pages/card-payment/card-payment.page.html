@@ -1,0 +1,38 @@
+<div class="page max-w-xl!">
+  @if (payment.hasValue()) {
+    @let current = payment.value();
+    <section class="panel sm:p-8!" aria-labelledby="bank-title">
+      <p class="tag">Simulated bank</p>
+      <h1 id="bank-title" class="mt-4 text-3xl">{{ current.amount | mkd }}</h1>
+      <p class="mt-1 text-muted">Fototeka, order #{{ current.orderId }}</p>
+
+      @switch (current.status) {
+        @case ('PENDING') {
+          <p class="mt-6">No card details are needed in the demo. Choose how the bank should answer.</p>
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            <button type="button" class="btn-primary" [disabled]="isSubmitting()" (click)="complete(true)">Approve payment</button>
+            <button type="button" class="btn-secondary" [disabled]="isSubmitting()" (click)="complete(false)">Decline payment</button>
+          </div>
+        }
+        @case ('FAILED') {
+          <p role="alert" class="mt-6 border-l-4 border-danger pl-4">
+            <strong>The payment did not go through.</strong> Nothing was charged. Your camera stays reserved until the 15 minutes run out.
+          </p>
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            <button type="button" class="btn-primary" [disabled]="isSubmitting()" (click)="retry()">Try again</button>
+            <a routerLink="/cart" class="btn-secondary">Back to cart</a>
+          </div>
+        }
+        @default {
+          <p class="mt-6">This payment is complete.</p>
+          <a [routerLink]="['/order', current.orderId]" class="btn-primary mt-6">See the order</a>
+        }
+      }
+    </section>
+  } @else if (payment.error()) {
+    <h1 class="page-title">We could not find this payment</h1>
+    <a routerLink="/cart" class="btn-primary mt-6">Back to cart</a>
+  } @else {
+    <div class="h-64 animate-pulse bg-line" role="status" aria-label="Loading payment"></div>
+  }
+</div>

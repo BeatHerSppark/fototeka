@@ -1,0 +1,41 @@
+<div class="page">
+  <h1 class="page-title mb-8">Your account</h1>
+  <div class="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+    <section aria-labelledby="orders-title">
+      <h2 id="orders-title" class="mb-4 text-xl">Orders</h2>
+      @if (orders.hasValue()) {
+        @if (orders.value().length) {
+          <ul class="divide-y divide-line border-y border-ink">
+            @for (order of orders.value(); track order.id) {
+              <li>
+                <a [routerLink]="['/order', order.id]" class="flex flex-wrap items-center gap-x-6 gap-y-1 py-4 hover:underline">
+                  <span class="font-semibold">#{{ order.id }}</span>
+                  <span class="text-sm text-muted">{{ order.createdAt | storeDate: 'date' }}</span>
+                  <span class="tag">{{ statusLabels[order.status] }}</span>
+                  <span class="ml-auto font-semibold tabular-nums">{{ order.total | mkd }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="panel">No orders yet. <a routerLink="/shop" class="link">Find your first camera</a></p>
+        }
+      } @else if (!orders.error()) {
+        <div class="h-24 animate-pulse bg-line" role="status" aria-label="Loading orders"></div>
+      }
+    </section>
+
+    <form class="panel grid gap-5" [formGroup]="form" (ngSubmit)="save()">
+      <h2 class="text-xl">Your details</h2>
+      <p class="text-sm text-muted">{{ user()?.email }}</p>
+      <label class="field">First name <input class="input" formControlName="firstName" autocomplete="given-name" /></label>
+      <label class="field">Last name <input class="input" formControlName="lastName" autocomplete="family-name" /></label>
+      <label class="field">Phone <input class="input" type="tel" formControlName="phone" autocomplete="tel" /></label>
+      <label class="flex items-center gap-3 text-sm">
+        <input type="checkbox" class="size-5 accent-ink" formControlName="newsletterOptIn" />
+        Newsletter
+      </label>
+      <button type="submit" class="btn-secondary">Save</button>
+    </form>
+  </div>
+</div>

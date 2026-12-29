@@ -1,0 +1,39 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="page-title">Products</h1>
+  <a routerLink="new" class="btn-primary">Add a camera</a>
+</div>
+@if (products.hasValue()) {
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-2xl">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Status</th>
+          <th>Price (MKD)</th>
+          <th>Sale price (MKD)</th>
+          <th><span class="sr-only">Save</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (article of products.value().items; track article.id) {
+          <tr>
+            <td><a [routerLink]="['/product', article.seoUrl]" class="font-semibold hover:underline">{{ article.title }}</a></td>
+            <td>{{ article.status === 'RESERVED' ? 'In a cart' : 'In stock' }}</td>
+            <td><input #price type="number" min="1" class="input min-h-10 w-28" [value]="article.price" [attr.aria-label]="'Price of ' + article.title" /></td>
+            <td>
+              <input #salePrice type="number" min="1" class="input min-h-10 w-28" [value]="article.salePrice ?? ''" [attr.aria-label]="'Sale price of ' + article.title" />
+            </td>
+            <td><button type="button" class="link font-semibold" (click)="savePrice(article, price.value, salePrice.value)">Save</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-6 flex items-center gap-4 text-sm">
+    <button type="button" class="btn-secondary" [disabled]="page() === 0" (click)="page.set(page() - 1)">Previous</button>
+    <span>Page {{ page() + 1 }} of {{ products.value().totalPages }}</span>
+    <button type="button" class="btn-secondary" [disabled]="page() + 1 >= products.value().totalPages" (click)="page.set(page() + 1)">Next</button>
+  </div>
+} @else if (!products.error()) {
+  <div class="h-64 animate-pulse bg-line" role="status" aria-label="Loading products"></div>
+}

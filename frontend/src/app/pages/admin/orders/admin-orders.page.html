@@ -1,0 +1,62 @@
+<h1 class="page-title mb-6">Orders</h1>
+@if (orders.hasValue()) {
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-4xl">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th class="number">Total</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Next step</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders.value().items; track order.id) {
+          <tr>
+            <td>
+              <strong>#{{ order.id }}</strong><br />
+              <span class="text-muted">{{ order.createdAt | storeDate: 'dateTime' }}</span>
+            </td>
+            <td>{{ order.customerName }}<br /><span class="text-muted">{{ order.shipment.city }}</span></td>
+            <td>
+              @for (item of order.items; track item.title) {
+                <div>{{ item.title }}{{ item.quantity > 1 ? ' × ' + item.quantity : '' }}{{ item.isUpsell ? ' (recommended)' : '' }}</div>
+              }
+            </td>
+            <td class="number">{{ order.total | mkd }}</td>
+            <td>
+              @if (order.payment; as payment) {
+                {{ paymentMethods[payment.method] }}<br /><span class="text-muted">{{ paymentStatuses[payment.status] }}</span>
+              }
+            </td>
+            <td>
+              {{ orderStatuses[order.status] }}
+              @if (order.status === 'CONFIRMED') {
+                <br /><span class="text-muted">{{ shipmentStatuses[order.shipment.status] }}, ship by {{ order.shipment.expectedShipDate | storeDate: 'day' }}</span>
+              }
+            </td>
+            <td>
+              <div class="flex flex-col items-start gap-1.5">
+                @for (status of order.shipment.nextStatuses; track status) {
+                  <button type="button" class="link text-left font-semibold" (click)="move(order.id, status)">{{ actions[status] }}</button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (orders.value().totalPages > 1) {
+    <div class="mt-6 flex items-center gap-4 text-sm">
+      <button type="button" class="btn-secondary" [disabled]="page() === 0" (click)="page.set(page() - 1)">Newer</button>
+      <span>Page {{ page() + 1 }} of {{ orders.value().totalPages }}</span>
+      <button type="button" class="btn-secondary" [disabled]="page() + 1 >= orders.value().totalPages" (click)="page.set(page() + 1)">Older</button>
+    </div>
+  }
+} @else if (!orders.error()) {
+  <div class="h-64 animate-pulse bg-line" role="status" aria-label="Loading orders"></div>
+}

@@ -1,0 +1,108 @@
+<div class="page">
+  @if (article.hasValue()) {
+    @let product = article.value();
+    <nav aria-label="Breadcrumb" class="mb-6 text-sm">
+      <a routerLink="/shop" [queryParams]="{ category: product.category.slug }" class="link">{{ product.category.name }}</a>
+    </nav>
+
+    <div class="grid gap-8 md:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="aspect-square bg-digital">
+          @if (selectedImage(); as image) {
+            <img [src]="image" [alt]="product.title" width="1080" height="1080" class="size-full object-cover" />
+          }
+        </div>
+        @if (product.imageUrls.length > 1) {
+          <div class="mt-3 flex gap-3">
+            @for (image of product.imageUrls; track image) {
+              <button
+                type="button"
+                class="size-20 border-2"
+                [class]="image === selectedImage() ? 'border-ink' : 'border-transparent'"
+                [attr.aria-label]="'Photo ' + ($index + 1)"
+                [attr.aria-pressed]="image === selectedImage()"
+                (click)="selectedImage.set(image)"
+              >
+                <img [src]="image" alt="" class="size-full object-cover" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <h1 class="page-title">{{ product.title }}</h1>
+        <p class="mt-3 text-2xl"><app-price [original]="product.price" [reduced]="product.salePrice" /></p>
+
+        <dl class="mt-6 grid grid-cols-2 gap-4 border-y border-ink py-4 text-sm">
+          @if (condition()) {
+            <div>
+              <dt class="text-muted">Condition</dt>
+              <dd class="font-semibold">{{ condition() }}</dd>
+            </div>
+          } @else {
+            <div>
+              <dt class="text-muted">In stock</dt>
+              <dd class="font-semibold">{{ product.quantity }}</dd>
+            </div>
+          }
+          <div>
+            <dt class="text-muted">Warranty</dt>
+            <dd class="font-semibold">{{ product.warrantyDays }} days</dd>
+          </div>
+        </dl>
+
+        <p class="mt-6 max-w-prose leading-relaxed">{{ product.description }}</p>
+        @if (product.damageNotes) {
+          <p class="mt-4 border-l-4 border-digital pl-4"><strong>Known flaws:</strong> {{ product.damageNotes }}</p>
+        }
+
+        <div class="mt-8">
+          @if (isInCart()) {
+            <a routerLink="/cart" class="btn-primary w-full">In your cart. Go to cart</a>
+          } @else if (product.status === 'IN_STOCK') {
+            <button type="button" class="btn-primary w-full" [disabled]="cart.isBusy()" (click)="addToCart(product.id)">
+              Add to cart
+            </button>
+            @if (product.type === 'DEVICE') {
+              <p class="mt-3 text-sm text-muted">There is only one. We hold it for you for 15 minutes once it is in your cart.</p>
+            }
+          } @else {
+            <p class="border border-ink p-4 font-semibold">
+              {{ product.status === 'SOLD' ? 'This one is sold.' : 'Another customer has this one in their cart right now.' }}
+            </p>
+            <a routerLink="/shop" [queryParams]="{ category: product.category.slug }" class="btn-secondary mt-3 w-full">
+              See similar cameras
+            </a>
+          }
+        </div>
+
+        @if (recommendations.hasValue() && recommendations.value().length) {
+          <section class="mt-10" aria-labelledby="extras-title">
+            <h2 id="extras-title" class="text-lg">Cheaper together with this camera</h2>
+            <ul class="mt-4 divide-y divide-line border-y border-line">
+              @for (recommendation of recommendations.value(); track recommendation.id) {
+                <li class="flex items-center gap-4 py-3">
+                  <img [src]="recommendation.accessory.imageUrl" alt="" width="56" height="56" class="size-14 object-cover" />
+                  <a [routerLink]="['/product', recommendation.accessory.seoUrl]" class="flex-1 font-semibold hover:underline">
+                    {{ recommendation.accessory.title }}
+                  </a>
+                  <span class="text-right"><app-price [original]="recommendation.accessory.price" [reduced]="recommendation.discountedPrice" /></span>
+                </li>
+              }
+            </ul>
+            <p class="mt-3 text-sm text-muted">You can add these with the discount after the camera is in your cart.</p>
+          </section>
+        }
+      </div>
+    </div>
+  } @else if (article.error()) {
+    <h1 class="page-title">We could not find this product</h1>
+    <a routerLink="/shop" class="btn-primary mt-6">Back to the shop</a>
+  } @else {
+    <div class="grid gap-8 md:grid-cols-2 lg:gap-14" role="status" aria-label="Loading product">
+      <div class="aspect-square animate-pulse bg-line"></div>
+      <div class="h-10 w-2/3 animate-pulse bg-line"></div>
+    </div>
+  }
+</div>
